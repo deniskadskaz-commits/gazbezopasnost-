@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Совместная работа по газовой безопасности — итоги 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-1: #0b1020;
+    --bg-2: #131a35;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #eef1ff;
+    --muted: #9aa3c4;
+    --accent: #ffb347;
+    --accent-2: #ff8a3d;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --gray: #64748b;
+    --rt-green: #1a8f4a;
+    --rt-red: #c8102e;
+    --gazprom-blue: #0057b8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1b2450 0%, var(--bg-1) 55%, #060811 100%);
+    min-height: 100vh;
+    color: var(--text);
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  /* ---------- Фон: частицы ---------- */
+  .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .particles span {
+    position: absolute; bottom: -40px;
+    background: rgba(255,179,71,0.35);
+    border-radius: 50%;
+    animation: float linear infinite;
+    filter: blur(0.5px);
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: .8; }
+    100% { transform: translateY(-110vh) translateX(60px); opacity: 0; }
+  }
+
+  /* ---------- Верхний прогресс ---------- */
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    z-index: 20;
+  }
+
+  /* ---------- Кнопка "Скачать HTML" ---------- */
+  .download-btn {
+    position: fixed;
+    top: 16px; right: 16px;
+    z-index: 30;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a1a2e;
+    border: none;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,179,71,0.35);
+    transition: transform .2s, box-shadow .2s;
+    font-family: inherit;
+  }
+  .download-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255,179,71,0.5); }
+  .download-btn:active { transform: translateY(0) scale(0.97); }
+  .download-btn .arrow { font-size: 16px; }
+
+  /* ---------- Хедер ---------- */
+  header {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+  .badge-top {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid rgba(255,179,71,0.4);
+    background: rgba(255,179,71,0.1);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    font-weight: 700;
+  }
+
+  /* ---------- Совместная работа (партнёры) ---------- */
+  .partners {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 14px;
+    max-width: 920px;
+    margin: 0 auto 32px;
+  }
+  .partner {
+    flex: 1 1 280px;
+    min-width: 240px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    backdrop-filter: blur(10px);
+    text-align: left;
+    transition: transform .3s, border-color .3s, background .3s;
+  }
+  .partner:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,0.08);
+  }
+  .partner.rt   { border-color: rgba(200,16,46,0.35); }
+  .partner.rt:hover   { border-color: rgba(200,16,46,0.6); }
+  .partner.gaz  { border-color: rgba(0,87,184,0.35); }
+  .partner.gaz:hover  { border-color: rgba(0,87,184,0.6); }
+
+  .partner-emblem {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .partner.rt .partner-emblem {
+    background: linear-gradient(135deg, rgba(200,16,46,0.25), rgba(26,143,74,0.25));
+    border: 1px solid rgba(200,16,46,0.4);
+  }
+  .partner.gaz .partner-emblem {
+    background: linear-gradient(135deg, rgba(0,87,184,0.3), rgba(255,179,71,0.2));
+    border: 1px solid rgba(0,87,184,0.5);
+  }
+  .partner-info { min-width: 0; }
+  .partner-role {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .partner-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+
+  .partners-divider {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    color: var(--accent);
+    opacity: 0.7;
+    padding: 0 4px;
+    font-weight: 300;
+  }
+  @media (max-width: 720px) {
+    .partners-divider { display: none; }
+    .partner { flex: 1 1 100%; }
+  }
+
+  header h1 {
+    font-size: clamp(26px, 5.5vw, 52px);
+    font-weight: 800;
+    line-height: 1.15;
+    background: linear-gradient(90deg, #ffe2b8, #ffb347, #ffe2b8);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 8s linear infinite;
+    margin-bottom: 14px;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  header p {
+    color: var(--muted);
+    font-size: clamp(13px, 2.8vw, 17px);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Контейнер ---------- */
+  .container { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 20px; }
+
+  /* ---------- Сводные карточки ---------- */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 24px 22px;
+    backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    opacity: 0; transform: translateY(24px);
+  }
+  .stat-card.visible { opacity: 1; transform: translateY(0); transition: opacity .7s, transform .7s, border-color .3s, box-shadow .3s; }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,179,71,0.5);
+    box-shadow: 0 12px 30px rgba(255,179,71,0.12);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .stat-value span { font-size: 0.5em; color: var(--muted); font-weight: 600; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .stat-card.highlight {
+    background: linear-gradient(135deg, rgba(255,179,71,0.18), rgba(255,138,61,0.10));
+    border-color: rgba(255,179,71,0.4);
+  }
+  .stat-card.highlight .stat-value { color: var(--accent); }
+
+  /* ---------- Блок "Рассмотрено" ---------- */
+  .consideration {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 32px;
+    margin-bottom: 40px;
+    backdrop-filter: blur(10px);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .donut-wrap { position: relative; width: 170px; height: 170px; flex-shrink: 0; }
+  .donut {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--emerald) 0 calc(var(--p) * 1%),
+      rgba(255,255,255,0.08) calc(var(--p) * 1%) 100%
+    );
+    transition: background 1.2s ease;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .donut::before {
+    content: '';
+    position: absolute; inset: 16px;
+    background: #121a36;
+    border-radius: 50%;
+  }
+  .donut .inner { position: relative; z-index: 1; text-align: center; }
+  .donut .pct { font-size: 40px; font-weight: 800; color: var(--emerald); line-height: 1; }
+  .donut .pct small { font-size: 0.5em; }
+  .donut .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+
+  .consideration-info h2 { font-size: clamp(18px, 3vw, 24px); margin-bottom: 14px; color: var(--text); }
+  .consideration-info p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .consideration-info .big { color: var(--text); font-weight: 700; font-size: 16px; }
+  .consideration-info .big em { color: var(--accent); font-style: normal; }
+
+  /* ---------- Заголовки секций ---------- */
+  .section-title {
+    font-size: clamp(20px, 3.5vw, 28px);
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::before {
+    content: '';
+    width: 4px; height: 26px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    border-radius: 2px;
+  }
+  .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+  /* ---------- Карточки статей ---------- */
+  .articles { margin-bottom: 60px; }
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .art-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    opacity: 0; transform: translateY(24px);
+    position: relative;
+    overflow: hidden;
+  }
+  .art-card.visible { opacity: 1; transform: translateY(0); transition: opacity .7s, transform .7s, border-color .3s, box-shadow .3s; }
+  .art-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,179,71,0.4);
+    box-shadow: 0 12px 30px rgba(255,179,71,0.10);
+  }
+  .art-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .art-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+  .art-badge {
+    font-size: 12px; font-weight: 700;
+    padding: 5px 12px;
+    background: rgba(255,179,71,0.15);
+    color: var(--accent);
+    border-radius: 999px;
+    border: 1px solid rgba(255,179,71,0.3);
+    white-space: nowrap;
+  }
+  .art-total { font-size: 24px; font-weight: 800; color: var(--text); }
+  .art-total small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .art-title { font-size: 14px; color: var(--muted); line-height: 1.4; margin-bottom: 18px; min-height: 40px; }
+
+  .status-list { display: flex; flex-direction: column; gap: 10px; }
+  .status-row { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-emerald { background: var(--emerald); box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+  .dot-amber   { background: var(--amber);   box-shadow: 0 0 8px rgba(245,158,11,0.6); }
+  .dot-blue    { background: var(--blue);    box-shadow: 0 0 8px rgba(59,130,246,0.6); }
+  .dot-gray    { background: var(--gray); }
+  .status-name { color: var(--muted); font-size: 12.5px; }
+  .status-count { font-weight: 700; color: var(--text); font-size: 14px; }
+
+  .fine-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
+    border: 1px solid rgba(16,185,129,0.25);
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px;
+  }
+  .fine-box .label { font-size: 11px; color: #6ee7b7; text-transform: uppercase; letter-spacing: 1px; }
+  .fine-box .value { font-size: 18px; font-weight: 800; color: #34d399; }
+  .fine-box .value small { font-size: 11px; font-weight: 500; color: #6ee7b7; margin-left: 2px; }
+
+  /* ---------- Футер ---------- */
+  footer {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 30px 20px 50px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 20px;
+  }
+  footer .partner-line { margin-top: 6px; color: #c7ccf0; font-weight: 600; font-size: 12.5px; }
+
+  /* ---------- Кнопка наверх ---------- */
+  .top-btn {
+    position: fixed;
+    bottom: 22px; right: 22px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none; color: #1a1a2e;
+    font-size: 20px; font-weight: 800;
+    cursor: pointer; z-index: 9;
+    box-shadow: 0 8px 20px rgba(255,179,71,0.35);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .3s;
+  }
+  .top-btn.show { opacity: 1; pointer-events: auto; }
+  .top-btn:hover { transform: scale(1.08); }
+
+  /* ---------- Мобильная адаптация ---------- */
+  @media (max-width: 640px) {
+    header { padding: 70px 16px 20px; }
+    .download-btn { top: 12px; right: 12px; padding: 9px 14px; font-size: 12px; }
+    .container { padding: 12px 14px; }
+    .consideration { grid-template-columns: 1fr; text-align: center; padding: 24px 20px; gap: 20px; }
+    .donut-wrap { margin: 0 auto; }
+    .summary { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-card { padding: 18px 14px; }
+    .stat-value { font-size: 26px; }
+    .art-card { padding: 20px; }
+    .partner-name { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="particles" id="particles"></div>
+
+<!-- ========== КНОПКА СКАЧИВАНИЯ ========== -->
+<button class="download-btn" id="downloadBtn" onclick="downloadSelf()">
+  <span class="arrow">⬇</span> Скачать HTML
+</button>
+
+<!-- ============ ХЕДЕР ============ -->
+<header>
+  <div class="badge-top">Совместная работа • Итоги 2026 года</div>
+
+  <!-- Партнёры -->
+  <div class="partners">
+    <div class="partner rt">
+      <div class="partner-emblem">🏛️</div>
+      <div class="partner-info">
+        <div class="partner-role">Государственная жилищная инспекция</div>
+        <div class="partner-name">Республики Татарстан</div>
+      </div>
+    </div>
+    <div class="partners-divider">×</div>
+    <div class="partner gaz">
+      <div class="partner-emblem">⚡</div>
+      <div class="partner-info">
+        <div class="partner-role">Специализированная организация</div>
+        <div class="partner-name">Газпром трансгаз Казань</div>
+      </div>
+    </div>
+  </div>
+
+  <h1>Безопасное использование<br>газового оборудования</h1>
+  <p>Совместные результаты работы по контролю за соблюдением гражданами требований законодательства в сфере газового оборудования</p>
+</header>
+
+<main class="container">
+
+  <!-- ============ СВОДНЫЕ ЦИФРЫ ============ -->
+  <section class="summary">
+    <div class="stat-card">
+      <div class="stat-label">Подлежало рассмотрению</div>
+      <div class="stat-value" data-count="1284">0</div>
+      <div class="stat-sub">1 062 за 2026 + 222 за 2025</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Рассмотрено материалов</div>
+      <div class="stat-value" data-count="1195">0</div>
+      <div class="stat-sub">из 1 284 поступивших</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Привлечено граждан</div>
+      <div class="stat-value" data-count="676">0</div>
+      <div class="stat-sub">к административной ответственности</div>
+    </div>
+    <div class="stat-card highlight">
+      <div class="stat-label">Сумма штрафов</div>
+      <div class="stat-value">4 067<span> тыс. ₽</span></div>
+      <div class="stat-sub">начислено всего</div>
+    </div>
+  </section>
+
+  <!-- ============ РАССМОТРЕНО ============ -->
+  <section class="consideration">
+    <div class="donut-wrap">
+      <div class="donut" id="donut" style="--p: 0">
+        <div class="inner">
+          <div class="pct"><span id="pctNum">0</span><small>%</small></div>
+          <div class="lbl">рассмотрено</div>
+        </div>
+      </div>
+    </div>
+    <div class="consideration-info">
+      <h2>Рассмотрение поступивших материалов</h2>
+      <p class="big">Из <em>1 284</em> материалов рассмотрено <em>1 195</em></p>
+      <p>В работе находится 89 материалов: 17 по ч. 2 ст. 9.23, 71 по ч. 3 ст. 9.23 и 1 по ч. 4 ст. 9.23 КоАП РФ.</p>
+      <p>Привлечено к ответственности 676 граждан, общая сумма наложенных штрафов — 4 067 тыс. руб.</p>
+    </div>
+  </section>
+
+  <!-- ============ СТАТЬИ КоАП ============ -->
+  <section class="articles">
+    <h2 class="section-title">Структура по статьям КоАП РФ</h2>
+    <p class="section-sub">Детализация по каждому составу правонарушения</p>
+
+    <div class="article-grid">
+
+      <article class="art-card">
+        <div class="art-header">
+          <span class="art-badge">ч. 2 ст. 9.23</span>
+          <span class="art-total">408<small>матер.</small></span>
+        </div>
+        <div class="art-title">Уклонение от заключения договора на техническое обслуживание ВКГО</div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-dot dot-amber"></span><span class="status-name">Отказ в возбуждении дела</span><span class="status-count">225</span></div>
+          <div class="status-row"><span class="status-dot dot-emerald"></span><span class="status-name">Назначено наказание</span><span class="status-count">166</span></div>
+          <div class="status-row"><span class="status-dot dot-blue"></span><span class="status-name">В работе</span><span class="status-count">17</span></div>
+        </div>
+        <div class="fine-box">
+          <div class="label">Штрафы</div>
+          <div class="value">948<small> тыс. ₽</small></div>
+        </div>
+      </article>
+
+      <article class="art-card">
+        <div class="art-header">
+          <span class="art-badge">ч. 3 ст. 9.23</span>
+          <span class="art-total">859<small>матер.</small></span>
+        </div>
+        <div class="art-title">Недопуск представителей специализированной организации к ВКГО для проведения ТО</div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-dot dot-gray"></span><span class="status-name">Возвращено</span><span class="status-count">123</span></div>
+          <div class="status-row"><span class="status-dot dot-amber"></span><span class="status-name">Отказ в возбуждении дела</span><span class="status-count">170</span></div>
+          <div class="status-row"><span class="status-dot dot-emerald"></span><span class="status-name">Назначено наказание<br><span style="font-size:11px;opacity:.7">493 штрафа · 2 предупреждения</span></span><span class="status-count">495</span></div>
+          <div class="status-row"><span class="status-dot dot-blue"></span><span class="status-name">В работе</span><span class="status-count">71</span></div>
+        </div>
+        <div class="fine-box">
+          <div class="label">Штрафы</div>
+          <div class="value">3 049<small> тыс. ₽</small></div>
+        </div>
+      </article>
+
+      <article class="art-card">
+        <div class="art-header">
+          <span class="art-badge">ч. 4 ст. 9.23</span>
+          <span class="art-total">10<small>матер.</small></span>
+        </div>
+        <div class="art-title">Самовольная замена газового оборудования</div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-dot dot-emerald"></span><span class="status-name">Назначены штрафы</span><span class="status-count">9</span></div>
+          <div class="status-row"><span class="status-dot dot-blue"></span><span class="status-name">В работе</span><span class="status-count">1</span></div>
+        </div>
+        <div class="fine-box">
+          <div class="label">Штрафы</div>
+          <div class="value">58<small> тыс. ₽</small></div>
+        </div>
+      </article>
+
+      <article class="art-card">
+        <div class="art-header">
+          <span class="art-badge">ч. 2 ст. 7.21</span>
+          <span class="art-total">7<small>матер.</small></span>
+        </div>
+        <div class="art-title">Самовольное переустройство газового оборудования</div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-dot dot-emerald"></span><span class="status-name">Назначены штрафы</span><span class="status-count">6</span></div>
+          <div class="status-row"><span class="status-dot dot-gray"></span><span class="status-name">Прекращено</span><span class="status-count">1</span></div>
+        </div>
+        <div class="fine-box">
+          <div class="label">Штрафы</div>
+          <div class="value">12<small> тыс. ₽</small></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  Интерактивный плакат • Данные приведены по состоянию на отчётный период 2026 года
+  <div class="partner-line">Государственная жилищная инспекция Республики Татарстан · Газпром трансгаз Казань</div>
+</footer>
+
+<button class="top-btn" id="topBtn" aria-label="Наверх">↑</button>
+
+<script>
+  /* ---------- Скачивание текущей страницы как HTML ---------- */
+  function downloadSelf() {
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gazovaya-bezopasnost-2026.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---------- Частицы ---------- */
+  (function () {
+    const wrap = document.getElementById('particles');
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement('span');
+      const size = 4 + Math.random() * 10;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.animationDuration = (14 + Math.random() * 16) + 's';
+      s.style.animationDelay = (-Math.random() * 20) + 's';
+      s.style.opacity = 0.2 + Math.random() * 0.5;
+      wrap.appendChild(s);
+    }
+  })();
+
+  /* ---------- Счётчики ---------- */
+  function animateCount(el, target, duration = 1400) {
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Появление при скролле ---------- */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('visible');
+
+      entry.target.querySelectorAll('[data-count]').forEach((el) => {
+        if (!el.dataset.done) {
+          el.dataset.done = '1';
+          animateCount(el, +el.dataset.count);
+        }
+      });
+
+      if (entry.target.id === 'donut' && !entry.target.dataset.done) {
+        entry.target.dataset.done = '1';
+        const pct = Math.round(1195 / 1284 * 100);
+        entry.target.style.setProperty('--p', 0);
+        setTimeout(() => entry.target.style.setProperty('--p', pct), 100);
+        animateCount(document.getElementById('pctNum'), pct, 1400);
+      }
+
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.stat-card, .art-card, #donut').forEach((el) => observer.observe(el));
+
+  /* ---------- Прогресс и кнопка наверх ---------- */
+  const progress = document.getElementById('progress');
+  const topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    progress.style.width = scrolled + '%';
+    topBtn.classList.toggle('show', h.scrollTop > 300);
+  }, { passive: true });
+
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
+</body>
+</html>
